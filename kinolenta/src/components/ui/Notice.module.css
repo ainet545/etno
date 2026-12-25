@@ -1,0 +1,17 @@
+.notice {
+  max-width: 640px;
+  padding: clamp(24px, 8vh, 96px) 0;
+}
+
+.notice p {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Мои задачи</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="root"><p class="loading">Загрузка… Для первого запуска нужен интернет.</p></div>
+
+  <!-- React и Babel (Babel переводит JSX в обычный JavaScript прямо в браузере) -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+  <!-- Обычный JavaScript: хранение и вспомогательные функции -->
+  <script src="script.js"></script>
+
+  <!-- React-компоненты. Они лежат здесь, а не в отдельном .jsx файле,
+       чтобы страница открывалась двойным кликом без сервера. -->
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect, useRef } = React;
+
+    const FILTERS = [
+      { id: "all", label: "Все" },
+      { id: "active", label: "Активные" },
+      { id: "done", label: "Готовые" },
+    ];
+
+    const EMPTY_TEXT = {
+      all: "Пока пусто 🌤️ Добавьте первую задачу!",
+      active: "Всё сделано, можно отдыхать! 🎉",
+      done: "Готовых пока нет, всё впереди 💪",
+    };
+
+    function AddForm({ onAdd }) {
+      const [text, setText] = useState("");
+
+      function handleSubmit(event) {
+        event.preventDefault();
+        if (!text.trim()) return;
+        onAdd(text.trim());
+        setText("");
+      }
+
+      return (
+        <form className="add-form" onSubmit={handleSubmit}>
+          <input
+            type="text"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Что нужно сделать?"
+            aria-label="Новая задача"
+            maxLength={200}
+            autoFocus
+          />
+          <button type="submit" disabled={!text.trim()}>Добавить</button>
+        </form>
+      );
+    }
+
+    function TodoItem({ todo, onToggle, onDelete, onRename }) {
+      const [draft, setDraft] = useState(null); // null = не редактируем
+      const cancelled = useRef(false);
+
+      function startEdit() {
+        cancelled.current = false;
+        setDraft(todo.text);
+      }
+
+      function finishEdit() {
+        if (!cancelled.current && draft.trim()) onRename(todo.id, draft.trim());
+        setDraft(null);
+      }
+
+      function handleKeyDown(event) {
+        if (event.key === "Escape") cancelled.current = true;
+        if (event.key === "Enter" || event.key === "Escape") event.target.blur();
+      }
+
+      if (draft !== null) {
+        return (
+          <li className="todo">
+            <input
+              className="edit-input"
+              type="text"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onBlur={finishEdit}
+              onKeyDown={handleKeyDown}
+              aria-label="Изменить задачу"
+              maxLength={200}
+              autoFocus
+            />
+          </li>
+        );
+      }
+
+      return (
+        <li className={todo.done ? "todo is-done" : "todo"}>
+          <label>
+            <input type="checkbox" checked={todo.done} onChange={() => onToggle(todo.id)} />
+            <span>{todo.text}</span>
+          </label>
+          <button type="button" className="link" onClick={startEdit}
+            aria-label={`Изменить: ${todo.text}`}>Изменить</button>
+          <button type="button" className="link danger" onClick={() => onDelete(todo.id)}
+            aria-label={`Удалить: ${todo.text}`}>Удалить</button>
+        </li>
+      );
+    }
+
+    function App() {
+      const [todos, setTodos] = useState(loadTodos);
+      const [filter, setFilter] = useState("all");
+
+      // Сохраняем список при каждом изменении
+      useEffect(() => saveTodos(todos), [todos]);
+
+      const addTodo = (text) => setTodos([createTodo(text), ...todos]);
+      const deleteTodo = (id) => setTodos(todos.filter((t) => t.id !== id));
+      const toggleTodo = (id) =>
+        setTodos(todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+      const renameTodo = (id, text) =>
+        setTodos(todos.map((t) => (t.id === id ? { ...t, text } : t)));
+      const clearDone = () => setTodos(todos.filter((t) => !t.done));
+
+      const visible = filterTodos(todos, filter);
+      const doneCount = filterTodos(todos, "done").length;
+
+      return (
+        <main className="app">
+          <header>
+            <h1>Мои задачи ☀️</h1>
+            {todos.length > 0 && (
+              <p>
+                {doneCount === todos.length
+                  ? "Всё готово, вы молодец! 🎉"
+                  : `Готово ${doneCount} из ${todos.length}`}
+              </p>
+            )}
+          </header>
+
+          {todos.length > 0 && (
+            <div className="progress" aria-hidden="true">
+              <div style={{ width: `${(doneCount / todos.length) * 100}%` }} />
+            </div>
+          )}
+
+          <AddForm onAdd={addTodo} />
+
+          <div className="toolbar">
+            <div className="filters" role="group" aria-label="Фильтр задач">
+              {FILTERS.map((f) => (
+                <button key={f.id} type="button" aria-pressed={filter === f.id}
+                  onClick={() => setFilter(f.id)}>{f.label}</button>
+              ))}
+            </div>
+            {doneCount > 0 && (
+              <button type="button" className="link" onClick={clearDone}>Удалить готовые</button>
+            )}
+          </div>
+
+          {visible.length === 0 ? (
+            <p className="empty">{EMPTY_TEXT[filter]}</p>
+          ) : (
+            <ul className="list">
+              {visible.map((todo) => (
+                <TodoItem key={todo.id} todo={todo} onToggle={toggleTodo}
+                  onDelete={deleteTodo} onRename={renameTodo} />
+              ))}
+            </ul>
+          )}
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

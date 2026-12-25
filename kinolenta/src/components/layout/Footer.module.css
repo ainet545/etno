@@ -1,0 +1,21 @@
+.footer {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 24px var(--gutter);
+}
+
+.inner a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

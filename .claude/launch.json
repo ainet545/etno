@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "todo",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-m", "http.server", "5173", "--bind", "127.0.0.1"],
+      "port": 5173
+    },
+    {
+      "name": "kinolenta",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+      "runtimeArgs": ["kinolenta/node_modules/next/dist/bin/next", "dev", "kinolenta", "-p", "3000"],
+      "port": 3000
+    }
+  ]
+}

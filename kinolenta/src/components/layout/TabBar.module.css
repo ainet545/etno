@@ -1,0 +1,41 @@
+.bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: none;
+  padding-inline: 4px;
+  height: var(--tabbar-height);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.bar a {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.bar a:focus-visible {
+  outline-offset: -3px;
+}
+
+.bar a[aria-current] {
+  color: var(--accent-text);
+}
+
+@media (max-width: 767px) {
+  .bar {
+    display: flex;
+  }
+}

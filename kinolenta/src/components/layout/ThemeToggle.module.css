@@ -1,0 +1,32 @@
+.toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--muted);
+  transition: color 0.15s;
+}
+
+.toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.toggle span {
+  display: grid;
+}
+
+/* Показываем значок той темы, на которую переключит кнопка */
+.toggle .moon,
+:global([data-theme="light"]) .toggle .sun {
+  display: none;
+}
+
+:global([data-theme="light"]) .toggle .moon {
+  display: grid;
+}
